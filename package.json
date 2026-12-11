@@ -1,0 +1,28 @@
+{
+  "name": "jesa-estates-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "JESA Estates – property portal for Kanyakumari district (React + Node + SQLite)",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "server": "node --watch-path=server --disable-warning=ExperimentalWarning server/index.js",
+    "client": "vite",
+    "build": "vite build",
+    "start": "vite build && node --disable-warning=ExperimentalWarning server/index.js",
+    "seed": "node --disable-warning=ExperimentalWarning server/seed.js --force"
+  },
+  "dependencies": {
+    "@fontsource/manrope": "^5.1.0",
+    "express": "^4.21.2",
+    "lucide-react": "^0.468.0",
+    "multer": "^2.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.3"
+  }
+}
