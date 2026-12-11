@@ -26,6 +26,20 @@ To change the admin password, set the `ADMIN_PASSWORD` environment variable befo
 - `npm run seed`: resets the database to the demo data. This is 94 listings: 92 live and 2 waiting for approval, plus sample enquiries.
 - `npm run build`, then `npm start`: runs the production build. The site and API are both served from http://localhost:4100.
 
+## Deploy on Vercel
+
+The website and its API both run on Vercel. The API is an Express app at `api/index.js`, and `vercel.json` routes `/api/*` to it.
+
+Set these in Vercel → Project → Settings → Environment Variables:
+
+| Variable | What it is |
+|---|---|
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | The online database (Turso, free plan). **Without these, data is temporary:** every change is lost when Vercel restarts the function. |
+| `BLOB_READ_WRITE_TOKEN` | Photo storage. Vercel adds it automatically when you create a Blob store under Storage and connect it to this project. |
+| `ADMIN_PASSWORD` | Admin login password. |
+
+When the database is empty, the demo listings are loaded automatically on the first request. When you run the site locally without the Turso variables, it uses `data/website.db`.
+
 ## Pages
 
 | URL | Page |

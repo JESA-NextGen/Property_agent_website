@@ -1,6 +1,6 @@
 // Demo content: premium properties across Kanyakumari district.
 import { pathToFileURL } from 'node:url';
-import { db, insert, tx, val, setSetting, createSchema } from './db.js';
+import { SCHEMA, exec, batch, insertStmt, val, setSettingStmt } from './db.js';
 
 export const TOWNS = {
   Kanyakumari: [8.0883, 77.5385], Nagercoil: [8.1833, 77.4119], Muttom: [8.1214, 77.3197], Vattakottai: [8.1279, 77.5654],
@@ -258,10 +258,11 @@ function genDesc(l, lm) {
   return `${l.bedrooms} BHK ${home} of ${n(l.built_area)} sq.ft in ${l.locality}, ${l.town}${l.floor_no ? ` on floor ${l.floor_no} of ${l.total_floors}` : ''}. ${l.furnishing}, ${l.facing.toLowerCase()}-facing, with ${l.bathrooms} bathroom${l.bathrooms > 1 ? 's' : ''}${l.balconies ? ` and ${l.balconies} balcon${l.balconies > 1 ? 'ies' : 'y'}` : ''}.\n\nLocated ${l.distance_note}, with schools, hospitals and shops close by. ${by}`;
 }
 
-export function seed() {
-  db.exec('DROP TABLE IF EXISTS listings; DROP TABLE IF EXISTS enquiries; DROP TABLE IF EXISTS settings;');
-  createSchema();
+export async function seed() {
+  await exec('DROP TABLE IF EXISTS listings; DROP TABLE IF EXISTS enquiries; DROP TABLE IF EXISTS settings;' + SCHEMA);
   const now = Date.now();
+  const stmts = [];
+  const insert = (table, obj) => stmts.push(insertStmt(table, obj));
   const rows = [];
   // premium collection, represented by JESA
   L.forEach((r, i) => {
@@ -280,8 +281,8 @@ export function seed() {
   });
   const gen = generate(62);
   const all = [...rows, ...gen];
-  tx(() => {
-    setSetting('content', DEFAULT_CONTENT);
+  {
+    stmts.push(setSettingStmt('content', DEFAULT_CONTENT));
     all.forEach((l, i) => {
       const [lat, lng] = TOWNS[l.town];
       const days = l.premium ? ((i * 37) % 90) + 3 : ((i * 13) % 45) + 0.2;
@@ -317,11 +318,12 @@ export function seed() {
       const t = new Date(now - daysAgo * 864e5 - i * 5400e3).toISOString();
       insert('enquiries', { ref: `EQ-${24001 + i}`, listing_id: lid, kind, name, phone, email, message, status, created_at: t, updated_at: t, preferred_date: kind === 'Private Viewing' ? new Date(now + 2 * 864e5).toISOString().slice(0, 10) : null, preferred_time: kind === 'Private Viewing' ? '11:00' : null });
     });
-  });
+  }
+  await batch(stmts);
   return val('SELECT COUNT(*) FROM listings');
 }
-export const isSeeded = () => (val('SELECT COUNT(*) FROM listings') || 0) > 0;
+export const isSeeded = async () => ((await val('SELECT COUNT(*) FROM listings')) || 0) > 0;
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(`Seeded ${seed()} listings.`);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  console.log(`Seeded ${await seed()} listings.`);
 }
